@@ -13,6 +13,11 @@ https://github.com/user-attachments/assets/2891995b-c554-4d53-8006-d0fed6cc1928
 **▶ [Watch the 75-second demo](media/helen-demo.webm)**: everything shown is live: the local model choosing its own
 tools, the measuring code, the part maker and the benchmark (the photo being measured is a sample image).
 
+**✋ Hand tracking ([23-second clip](media/helen-hands.webm))**: grab a 3D object by pinching, scale and turn it with two
+hands. MediaPipe runs in the browser on the webcam feed (corner), no special hardware.
+
+[![Hand tracking: click to watch](media/hands-thumbnail.png)](media/helen-hands.webm)
+
 ## What it does
 | | |
 |---|---|
