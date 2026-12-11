@@ -18,20 +18,28 @@ hands. MediaPipe runs in the browser on the webcam feed (corner), no special har
 
 [![Hand tracking: click to watch](media/hands-thumbnail.png)](media/helen-hands.webm)
 
+**▦ The Board ([48-second clip](media/helen-board.webm))**: say "research the VR headset market" and a research wall fills
+with sourced numbers and charts.
+Then "maximise the headset chart", "bring up that VR report" or "go to sleep", all by voice.
+
+[![The Board: click to watch](media/board.png)](media/helen-board.webm)
+
 ## What it does
 | | |
 |---|---|
 | **Talks and listens** | Local speech-to-text (NVIDIA Parakeet, ONNX on CPU) with a wake word, and a voice that starts speaking while the model is still thinking. |
-| **Uses tools** | 35 tools: apps and windows by name, files, web, notes, tasks, routines, weather, email brief, and handing big coding jobs to a background worker. |
+| **Uses tools** | 36 tools: apps and windows by name, files, web, notes, tasks, routines, weather, email brief, and handing big coding jobs to a background worker. |
 | **Remembers** | Long-term memory as one markdown file per fact, recalled by meaning (hybrid embedding + keyword search). |
 | **Improves itself** | Every night it reads user feedback, edits its own code, and keeps the change only if all tests pass and its tool-choice score doesn't drop; otherwise it rolls back. |
 | **Measures from a photo** | Put an object on printer paper and take a photo; computer vision un-tilts the paper and measures the object to under 1 mm. |
 | **Designs printable parts** | Turns measurements into 3D-printable files (boxes, stands, organizers), combines parts, and checks whether things fit before you buy them. |
 | **Works hands-free** | Webcam hand tracking: swipe to change slides, hold a palm to pause, pinch to scroll. |
+| **Researches on a wall** | "Research X" hands the topic to Claude, which searches the web and returns sourced figures as JSON cards. HELEN validates them, animates them full-screen and lets you steer them by voice. Every board is saved as a note. |
+| **Lets you interrupt** | The mic stays on while she talks. Talk over her and she stops; what you said becomes the next request. |
 | **Works from the phone** | Paired over home Wi-Fi with a one-time code; still runs on the PC's model, so no cloud and no API costs. |
 
 ## Engineering highlights
-- **Eval-driven development.** A benchmark of 61 everyday requests scores whether the model picks the right tool *first*,
+- **Eval-driven development.** A benchmark of 66 everyday requests scores whether the model picks the right tool *first*,
   at temperature 0 so the score only moves when the code does. Rewriting tool descriptions (not the test) took it from
   **86% to 98%**. The misses found real bugs, e.g. "what am I looking at" opened the webcam instead of the screen.
 - **Self-modifying code with guardrails.** An AI editing itself is only safe if something other than the AI decides
@@ -43,7 +51,13 @@ hands. MediaPipe runs in the browser on the webcam feed (corner), no special har
 - **Security by design.** The main server only listens on localhost. The phone port needs a device token, stored only
   as a hash. Anything risky (deleting, installing, commands outside its workspace) needs an on-screen Approve.
   Gesture control can only send a fixed list of harmless keys.
-- **Local-first.** The language model runs through Ollama on the PC's GPU; chats never leave the machine.
+- **Barge-in without echo cancellation hardware.** The mic hears HELEN's own voice from the speakers. While she talks,
+  the loop learns the ratio of mic loudness to what she is playing, and only stops her for sound well above that
+  expected echo. Transcripts that repeat her own last sentences are dropped.
+- **A big model for facts, a small one for control.** The local 9B model invents numbers, so research goes to Claude
+  with a rule against unsourced figures, and its JSON is checked field by field before anything is drawn.
+- **Local-first.** The language model runs through Ollama on the PC's GPU; chats never leave the machine. The one
+  exception is Board research, where only the research topic is sent to Claude.
 
 ## Architecture
 ```mermaid
@@ -51,11 +65,12 @@ flowchart LR
   U[Voice / typing / phone] --> S[FastAPI server + websocket]
   S --> A[Agent loop<br/>streams tokens, up to 10 tool steps]
   A <--> L[Local LLM via Ollama]
-  A --> T[35 tools]
+  A --> T[36 tools]
   T --> PC[Windows: apps, windows, files, keys]
   T --> M[Memory + notes vault]
   T --> W[Background coding worker]
-  S --> UI[Web UI: chat, 3D views, Holo Desk]
+  T --> R[Board research via Claude<br/>validated JSON cards]
+  S --> UI[Web UI: chat, 3D views, Holo Desk, Board]
   N[Nightly self-improvement] --> A
   N --> B[Tests + tool benchmark gate<br/>roll back on regression]
 ```
@@ -66,8 +81,8 @@ three.js / WebGL · MediaPipe · Win32 API (ctypes) · pytest
 
 ## By the numbers
 - ~4,700 lines of Python, ~10,700 lines of interface code
-- 35 tools, 66 automated tests, 98% on the tool-choice benchmark
-- Runs fully offline on a consumer PC
+- 36 tools, 71 automated tests, 98% on the tool-choice benchmark (65 of 66)
+- Runs fully offline on a consumer PC (Board research is the one online, opt-in feature)
 
 ---
 © Ethan Dinh. All rights reserved. This repository shows the project; it does not license any code.
