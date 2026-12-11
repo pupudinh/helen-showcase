@@ -8,6 +8,8 @@
 
 [![HELEN demo: click to watch](media/thumbnail.png)](media/helen-demo.webm)
 
+https://github.com/user-attachments/assets/2891995b-c554-4d53-8006-d0fed6cc1928
+
 **▶ [Watch the 75-second demo](media/helen-demo.webm)**: everything shown is live: the local model choosing its own
 tools, the measuring code, the part maker and the benchmark (the photo being measured is a sample image).
 
